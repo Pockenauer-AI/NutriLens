@@ -1,0 +1,2 @@
+"""NutriLens prototype backend package."""
+

@@ -63,17 +63,16 @@ Fill in at least these values:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.5-flash
+GEMINI_MODEL=gemini-2.5-flash
 GEMINI_FALLBACK_MODELS=gemini-3.1-flash-lite,gemini-2.5-flash-lite
-USDA_API_KEY=DEMO_KEY
-NUTRITION_API_URL=https://api.nal.usda.gov/fdc/v1/foods/search
-NUTRITION_API_PROVIDER=usda
 SUPABASE_URL=https://dewjzfxjqckyqkwrmknp.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173
-CORS_ORIGIN_REGEX=^https?://(localhost|127\.0\.0\.1)(:\d+)?$
-REQUEST_TIMEOUT_SECONDS=60
-GEMINI_RETRY_ATTEMPTS=2
+API_NINJAS_API_KEY=
+NUTRITION_API_URL=https://api.nal.usda.gov/fdc/v1/foods/search
+NUTRITION_API_PROVIDER=usda
+CORS_ORIGIN_REGEX=^https?://.*(:\d+)?$
+USDA_API_KEY=DEMO_KEY
 ```
 
 Important:
@@ -83,6 +82,7 @@ Important:
 - `GEMINI_MODEL` is the primary model. `GEMINI_FALLBACK_MODELS` are tried if the primary model is unavailable or rate-limited.
 - `SUPABASE_SERVICE_ROLE_KEY` must be the secret Supabase `service_role` key, not the anon or publishable key.
 - `USDA_API_KEY=DEMO_KEY` is enough only for very light testing. For demos, use a free data.gov USDA FoodData Central key because `DEMO_KEY` is limited to 30 requests per IP per hour and 50 requests per IP per day.
+- `REQUEST_TIMEOUT_SECONDS` and `GEMINI_RETRY_ATTEMPTS` are optional. If omitted, the backend uses `60` seconds and `2` attempts.
 - The app intentionally lets `.env` override stale process environment variables. Check `/api/health` if a value seems ignored.
 
 ## Install Dependencies
@@ -270,8 +270,8 @@ Then restart the backend. `/api/health` shows whether the key is loaded from `.e
 Confirm:
 
 - The backend was restarted after editing `.env`.
-- `GEMINI_MODEL=gemini-3.5-flash`.
-- Try `GEMINI_MODEL=gemini-3.1-flash-lite` or `GEMINI_MODEL=gemini-2.5-flash-lite` if the 3.5 Flash daily limit is exhausted.
+- `GEMINI_MODEL=gemini-2.5-flash`.
+- Try `GEMINI_MODEL=gemini-3.1-flash-lite` or another available Gemini model if the current model's daily limit is exhausted.
 - The Gemini key works in Google AI Studio.
 - Your network allows outgoing HTTPS requests to `generativelanguage.googleapis.com`.
 - `REQUEST_TIMEOUT_SECONDS=60` or higher if the network is slow.
@@ -326,4 +326,4 @@ Do not delete these if you want the prototype to run:
 - `uv.lock`
 - `.env`
 
-Keep `documentation/`, `Seperate_Documents/`, `backend/tests/`, and `supabase/schema.sql` for grading, maintenance, and verification.
+Keep `documentation/`, `Seperate_Documents/`, `backend/tests/`, and `supabase/schema.sql` for maintenance, and verification.

@@ -11,7 +11,7 @@ ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 class Settings(BaseSettings):
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-3.5-flash"
+    gemini_model: str = "gemini-2.5-flash"
     gemini_fallback_models: str = "gemini-3.1-flash-lite,gemini-2.5-flash-lite"
     api_ninjas_api_key: str = ""
     calorie_ninjas_api_key: str = ""

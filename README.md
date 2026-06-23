@@ -45,27 +45,29 @@ Install these before setup:
 
 - Node.js 20 or newer
 - npm
-- uv for Python dependency management
-- A Gemini API key
-- Supabase project URL and `service_role` key
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) for Python dependency management
+- A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) — keys look like `AIzaSy...`
+- A Supabase project URL and `service_role` key (create a free project at [supabase.com](https://supabase.com))
 
 On Windows, use `npm.cmd` instead of `npm` if PowerShell blocks `npm.ps1`.
 
+All commands below must be run from the project root (`NutriLens/`) unless stated otherwise.
+
 ## Environment Setup
 
-Create a local `.env` file from `.env.example`.
+Create a `.env` file in the project root. You can copy `.env.example` as a starting point:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Fill in at least these values:
+Then open `.env` and replace the placeholder values with your own:
 
 ```env
-GEMINI_API_KEY=your_gemini_api_key
+GEMINI_API_KEY=AIzaSy...          # your key from aistudio.google.com
 GEMINI_MODEL=gemini-2.5-flash
-GEMINI_FALLBACK_MODELS=gemini-3.1-flash-lite,gemini-2.5-flash-lite
-SUPABASE_URL=https://dewjzfxjqckyqkwrmknp.supabase.co
+GEMINI_FALLBACK_MODELS=gemini-2.0-flash-lite,gemini-2.5-flash-lite
+SUPABASE_URL=https://your-project-ref.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173
 API_NINJAS_API_KEY=
@@ -78,12 +80,12 @@ USDA_API_KEY=DEMO_KEY
 Important:
 
 - `.env` is intentionally ignored by git. Do not commit it.
-- `GEMINI_API_KEY` must be a real Gemini API key from Google AI Studio.
+- `GEMINI_API_KEY` must be a real Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey). Keys start with `AIza`. The backend will return a 503 error if the key is missing or empty.
 - `GEMINI_MODEL` is the primary model. `GEMINI_FALLBACK_MODELS` are tried if the primary model is unavailable or rate-limited.
-- `SUPABASE_SERVICE_ROLE_KEY` must be the secret Supabase `service_role` key, not the anon or publishable key.
+- `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` must match your own Supabase project. `SUPABASE_SERVICE_ROLE_KEY` is the secret `service_role` key, not the anon or publishable key.
 - `USDA_API_KEY=DEMO_KEY` is enough only for very light testing. For demos, use a free data.gov USDA FoodData Central key because `DEMO_KEY` is limited to 30 requests per IP per hour and 50 requests per IP per day.
 - `REQUEST_TIMEOUT_SECONDS` and `GEMINI_RETRY_ATTEMPTS` are optional. If omitted, the backend uses `60` seconds and `2` attempts.
-- The app intentionally lets `.env` override stale process environment variables. Check `/api/health` if a value seems ignored.
+- **Always restart the backend after editing `.env`.** Settings are cached at startup — saving the file alone is not enough. Check `/api/health` to confirm the key is loaded.
 
 ## Install Dependencies
 
@@ -93,7 +95,7 @@ Windows PowerShell:
 $env:UV_CACHE_DIR = ".uv-cache"
 $env:UV_PYTHON_INSTALL_DIR = ".uv-python"
 uv python install 3.12 --install-dir .uv-python --managed-python --no-registry
-uv sync --python ".uv-python\cpython-3.12.13-windows-x86_64-none\python.exe"
+uv sync
 npm.cmd install
 ```
 
@@ -257,13 +259,17 @@ CORS_ORIGIN_REGEX=^https?://.*(:\d+)?$
 
 ### Gemini says the API key is missing
 
-Check that `.env` contains:
+The backend returns `503 GEMINI_API_KEY is required` when the key is empty or not loaded.
 
-```env
-GEMINI_API_KEY=...
-```
+1. Check that `.env` contains a real key (from [Google AI Studio](https://aistudio.google.com/apikey), starts with `AIza`):
 
-Then restart the backend. `/api/health` shows whether the key is loaded from `.env`.
+   ```env
+   GEMINI_API_KEY=AIzaSy...
+   ```
+
+2. **Restart the backend.** Settings are cached at startup with `@lru_cache` — saving `.env` is not enough, the process must be restarted.
+
+3. Open `http://127.0.0.1:8000/api/health` and confirm `"gemini_configured": true`.
 
 ### Recipe generation returns a Gemini upstream error
 
@@ -271,7 +277,7 @@ Confirm:
 
 - The backend was restarted after editing `.env`.
 - `GEMINI_MODEL=gemini-2.5-flash`.
-- Try `GEMINI_MODEL=gemini-3.1-flash-lite` or another available Gemini model if the current model's daily limit is exhausted.
+- Try `GEMINI_MODEL=gemini-2.0-flash-lite` or another available Gemini model if the current model's daily limit is exhausted.
 - The Gemini key works in Google AI Studio.
 - Your network allows outgoing HTTPS requests to `generativelanguage.googleapis.com`.
 - `REQUEST_TIMEOUT_SECONDS=60` or higher if the network is slow.
